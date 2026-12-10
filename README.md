@@ -234,9 +234,11 @@ context.room.type;  // 'personal' | 'common'
 
 `room.id` *ist* stabil — ein raumbezogenes Widget (Notizzettel, Umfrage, Warteschlange) kann seine
 eigene Backend-Speicherung darauf schlüsseln. `room.type` sagt dir, in welcher Art von Raum du bist:
-`'personal'` ist der eigene private Raum der betrachtenden Person — ein Widget auf dem persönlichen
-Dashboard sieht immer diesen Wert — und `'common'` ein gemeinsamer Raum, den andere betreten können.
-Entscheide damit, ob das Anzeigen persönlicher Inhalte angemessen ist:
+`'personal'` ist ein privater Raum und `'common'` ein gemeinsamer Raum, den andere betreten können.
+Ein Widget auf dem persönlichen Dashboard sieht den Raum, in dem die betrachtende Person gerade ist:
+Das Dashboard lässt sich auch in einem gemeinsamen Raum öffnen, und dort bekommt das Widget
+`'common'` und die `id` dieses Raums. Entscheide damit, ob das Anzeigen persönlicher Inhalte
+angemessen ist:
 
 ```ts
 if (context.room) {
@@ -1077,9 +1079,10 @@ context.room.type;  // 'personal' | 'common'
 ```
 
 `room.id` *is* stable, so a per-room widget (a scratchpad, a poll, a queue) can key its own backend
-storage on it. `room.type` tells you what kind of space you are in: `'personal'` is the viewer's own
-private room — a widget placed on the Personal Dashboard always sees this — and `'common'` is a
-shared room others can walk into. Use it to decide whether showing personal content is appropriate:
+storage on it. `room.type` tells you what kind of space you are in: `'personal'` is a private room
+and `'common'` is a shared room others can walk into. A widget on the Personal Dashboard sees the
+room the viewer is in: the dashboard can also be opened in a shared room, and there the widget gets
+`'common'` and that room's `id`. Use it to decide whether showing personal content is appropriate:
 
 ```ts
 if (context.room) {
