@@ -227,25 +227,27 @@ if (!context.room) {
     return;
 }
 
-context.room.id;    // stabiler Identifier dieses Raums - als raumbezogener Storage-Key geeignet
+context.room.id;    // stabiler Identifier dieses Raums, für alle darin gleich - nur als Key für gemeinsame Raumdaten
 context.room.name;  // Anzeigename, z. B. "Team Standup". Fällt vor dem Laden auf die id zurück.
 context.room.type;  // 'personal' | 'common'
 ```
 
 `room.id` *ist* stabil — ein raumbezogenes Widget (Notizzettel, Umfrage, Warteschlange) kann seine
-eigene Backend-Speicherung darauf schlüsseln. `room.type` sagt dir, in welcher Art von Raum du bist:
-`'personal'` ist ein privater Raum und `'common'` ein gemeinsamer Raum, den andere betreten können.
-Ein Widget auf dem persönlichen Dashboard sieht den Raum, in dem die betrachtende Person gerade ist:
-Das Dashboard lässt sich auch in einem gemeinsamen Raum öffnen, und dort bekommt das Widget
-`'common'` und die `id` dieses Raums. Auf dem Dashboard ist `room` also der Raum, in dem die Person
-gerade ist, nicht ihr eigener: Speichere unter `room.id` nie Daten, die nur einer Person gehören,
-sonst sehen andere sie auf ihrem Dashboard im selben Raum. Entscheide mit `room.type`, ob das
-Anzeigen persönlicher Inhalte angemessen ist:
+eigene Backend-Speicherung darauf schlüsseln. `room.type` sagt dir, in welcher Art von Raum die
+Person ist: `'personal'` ist der persönliche Raum von jemandem, in dem auch andere sein können, und
+`'common'` ein gemeinsamer Raum. Wessen persönlicher Raum es ist, kann ein Widget nicht erkennen: Der
+Kontext enthält keine User-ID. Auf dem persönlichen Dashboard ist `room` der Raum, in dem die Person
+gerade ist: ihr eigener, der persönliche Raum einer Kollegin oder eines Kollegen (`'personal'`) oder
+ein gemeinsamer Raum (`'common'`). Es ist nicht unbedingt ihr eigener. Das gilt für jede Platzierung:
+`room.id` ist für alle im Raum gleich, speichere darunter also nie Daten, die nur einer Person gehören,
+sonst sehen andere sie im selben Raum. Zeige allen im Raum dieselben Inhalte; `room.type` kann die
+Darstellung ändern, ist aber kein Grund, private Inhalte zu zeigen:
 
 ```ts
 if (context.room) {
-    const isPrivate = context.room.type === 'personal';
-    render(isPrivate ? myPrivateNotes() : sharedAgenda(context.room.id));
+    // 'personal' ist der persönliche Raum von jemandem, nicht unbedingt der eigene: Alle hier sehen das.
+    const label = context.room.type === 'personal' ? 'Persönlicher Raum' : 'Gemeinsamer Raum';
+    render(label, sharedAgenda(context.room.id));
 }
 ```
 
@@ -1028,7 +1030,7 @@ interface WidgetContext {
     room?: {               // the room the viewer is in
         id: string;
         name: string;
-        type: 'personal' | 'common';  // someone's personal room (yours or a colleague's), or a shared one
+        type: 'personal' | 'common';  // someone's personal room (the viewer's or a colleague's), or a shared one
     };
 }
 ```
@@ -1075,24 +1077,26 @@ if (!context.room) {
     return;
 }
 
-context.room.id;    // stable identifier for this room - safe as a per-room storage key
+context.room.id;    // stable id of this room, the same for everyone in it - a key for shared per-room data only
 context.room.name;  // display name, e.g. "Team Standup". Falls back to the id before it loads.
 context.room.type;  // 'personal' | 'common'
 ```
 
 `room.id` *is* stable, so a per-room widget (a scratchpad, a poll, a queue) can key its own backend
-storage on it. `room.type` tells you what kind of space you are in: `'personal'` is a private room
-and `'common'` is a shared room others can walk into. A widget on the Personal Dashboard sees the
-room the viewer is in: the dashboard can also be opened in a shared room, and there the widget gets
-`'common'` and that room's `id`. So on the dashboard, `room` is where the viewer is right now, not
-their own room: never store data that belongs to one person under `room.id`, or others will see it on
-their dashboard in the same room. Use `room.type` to decide whether showing personal content is
-appropriate:
+storage on it. `room.type` tells you what kind of room the viewer is in: `'personal'` is someone's
+personal room, which other people can be in too, and `'common'` is a shared room. A widget can't tell
+whose personal room it is: the context has no user id. On the Personal Dashboard, `room` is where the
+viewer is right now: their own room, a colleague's personal room (`'personal'`) or a shared room
+(`'common'`). It is not necessarily their own. This holds wherever the widget is placed: `room.id` is
+the same for everyone in that room, so never store data that belongs to one person under it, or others
+will see it in the same room. Show everyone in the room the same content; `room.type` can change how
+you present it, but it is no reason to show private content:
 
 ```ts
 if (context.room) {
-    const isPrivate = context.room.type === 'personal';
-    render(isPrivate ? myPrivateNotes() : sharedAgenda(context.room.id));
+    // 'personal' is someone's personal room, not necessarily the viewer's: everyone here sees this.
+    const label = context.room.type === 'personal' ? 'Personal room' : 'Shared room';
+    render(label, sharedAgenda(context.room.id));
 }
 ```
 

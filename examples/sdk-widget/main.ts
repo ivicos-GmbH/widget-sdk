@@ -36,17 +36,14 @@ function render(context: WidgetContext): void {
         return;
     }
 
-    // room.id IS stable, so it's a safe key for your own per-room backend storage.
-    // room.type tells you whether you're in a personal room (the viewer's or a colleague's) or a shared one.
-    const isPrivate = context.room.type === 'personal';
+    // room.id is stable and the same for everyone in the room: a key for shared per-room data only,
+    // never for one person's data.
+    // room.type tells you whether this is someone's personal room (the viewer's or a colleague's) or a
+    // shared one. The widget can't tell whose, so 'personal' doesn't mean private.
+    const kind = context.room.type === 'personal' ? 'personal room' : 'shared room';
 
     root.replaceChildren();
-    root.append(
-        line(`Hello, ${name}`),
-        line(status),
-        line(`${context.room.name} (${isPrivate ? 'private' : 'shared'})`),
-        line(`Room ID: ${context.room.id}`)
-    );
+    root.append(line(`Hello, ${name}`), line(status), line(`${context.room.name} (${kind})`), line(`Room ID: ${context.room.id}`));
 }
 
 function line(text: string): HTMLParagraphElement {
