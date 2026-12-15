@@ -17,8 +17,10 @@ export interface WidgetContext {
      */
     status?: string;
     /**
-     * The room this widget is placed in. Absent only if the host has no room in scope yet - every
-     * placement is inside a room, either a user's own personal room or a common one.
+     * The room the viewer is in. Absent only if the host has no room in scope yet - every
+     * placement is inside a room, either someone's personal room (the viewer's or a colleague's)
+     * or a common one. On the Personal Dashboard this is wherever the viewer is right now, so
+     * never key one person's data on room.id.
      */
     room?: {
         id: string;

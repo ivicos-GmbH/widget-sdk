@@ -175,10 +175,10 @@ interface WidgetContext {
     displayName: string;   // Anzeigename der betrachtenden Person
     avatar?: string;       // optionale Avatar-Bild-URL der betrachtenden Person
     status?: string;       // Präsenz: 'available' | 'away' | 'busy' | 'out-of-office' | 'on-the-phone'
-    room?: {               // der Raum, in dem das Widget platziert ist
+    room?: {               // der Raum, in dem die betrachtende Person gerade ist
         id: string;
         name: string;
-        type: 'personal' | 'common';  // eigener persönlicher Raum oder gemeinsamer Raum
+        type: 'personal' | 'common';  // ein persönlicher Raum (der eigene oder der einer Kollegin oder eines Kollegen) oder ein gemeinsamer Raum
     };
 }
 ```
@@ -192,8 +192,8 @@ Auth-Modell auch immer du dafür baust; ivCampus ist an dieser Stelle nicht invo
 und `getContext()`/den aufgelösten Wert von `init()` — es gibt keine separate Presence-API.
 
 `room` ist genau dann abwesend, wenn der Host noch keinen Raum kennt. Jede Platzierung liegt in einem Raum —
-entweder im eigenen persönlichen Raum der betrachtenden Person (`type: 'personal'`) oder in einem gemeinsamen
-Raum (`type: 'common'`). Wechselt die Person den Raum, kommt der neue `room`-Wert über `onContextChange`; ein
+entweder in einem persönlichen Raum, dem eigenen oder dem einer Kollegin oder eines Kollegen (`type: 'personal'`),
+oder in einem gemeinsamen Raum (`type: 'common'`). Wechselt die Person den Raum, kommt der neue `room`-Wert über `onContextChange`; ein
 gesonderter Abruf ist nicht nötig und auch nicht möglich.
 
 ### Den Kontext nutzen
@@ -227,7 +227,7 @@ if (!context.room) {
     return;
 }
 
-context.room.id;    // stabiler Identifier dieses Raums - als Storage-Key geeignet
+context.room.id;    // stabiler Identifier dieses Raums - als raumbezogener Storage-Key geeignet
 context.room.name;  // Anzeigename, z. B. "Team Standup". Fällt vor dem Laden auf die id zurück.
 context.room.type;  // 'personal' | 'common'
 ```
@@ -237,8 +237,10 @@ eigene Backend-Speicherung darauf schlüsseln. `room.type` sagt dir, in welcher 
 `'personal'` ist ein privater Raum und `'common'` ein gemeinsamer Raum, den andere betreten können.
 Ein Widget auf dem persönlichen Dashboard sieht den Raum, in dem die betrachtende Person gerade ist:
 Das Dashboard lässt sich auch in einem gemeinsamen Raum öffnen, und dort bekommt das Widget
-`'common'` und die `id` dieses Raums. Entscheide damit, ob das Anzeigen persönlicher Inhalte
-angemessen ist:
+`'common'` und die `id` dieses Raums. Auf dem Dashboard ist `room` also der Raum, in dem die Person
+gerade ist, nicht ihr eigener: Speichere unter `room.id` nie Daten, die nur einer Person gehören,
+sonst sehen andere sie auf ihrem Dashboard im selben Raum. Entscheide mit `room.type`, ob das
+Anzeigen persönlicher Inhalte angemessen ist:
 
 ```ts
 if (context.room) {
@@ -1023,10 +1025,10 @@ interface WidgetContext {
     displayName: string;   // the viewing user's display name
     avatar?: string;       // optional avatar image URL for the viewing user
     status?: string;       // presence: 'available' | 'away' | 'busy' | 'out-of-office' | 'on-the-phone'
-    room?: {               // the room this widget is placed in
+    room?: {               // the room the viewer is in
         id: string;
         name: string;
-        type: 'personal' | 'common';  // the viewer's own personal room, or a shared one
+        type: 'personal' | 'common';  // someone's personal room (yours or a colleague's), or a shared one
     };
 }
 ```
@@ -1040,8 +1042,8 @@ it; ivCampus is not in that loop.
 pushes and `getContext()`/the resolved value of `init()` — there's no separate presence API.
 
 `room` is absent only if the host has no room in scope yet. Every placement is inside a room —
-either the viewing user's own personal room (`type: 'personal'`) or a shared one
-(`type: 'common'`). When the user moves between rooms, the new `room` value arrives via
+either someone's personal room, the viewer's own or a colleague's (`type: 'personal'`), or a
+shared one (`type: 'common'`). When the user moves between rooms, the new `room` value arrives via
 `onContextChange`; there is no separate call to fetch it, and no way to ask for more than this.
 
 ### Using the context
@@ -1073,7 +1075,7 @@ if (!context.room) {
     return;
 }
 
-context.room.id;    // stable identifier for this room - safe to use as a storage key
+context.room.id;    // stable identifier for this room - safe as a per-room storage key
 context.room.name;  // display name, e.g. "Team Standup". Falls back to the id before it loads.
 context.room.type;  // 'personal' | 'common'
 ```
@@ -1082,7 +1084,10 @@ context.room.type;  // 'personal' | 'common'
 storage on it. `room.type` tells you what kind of space you are in: `'personal'` is a private room
 and `'common'` is a shared room others can walk into. A widget on the Personal Dashboard sees the
 room the viewer is in: the dashboard can also be opened in a shared room, and there the widget gets
-`'common'` and that room's `id`. Use it to decide whether showing personal content is appropriate:
+`'common'` and that room's `id`. So on the dashboard, `room` is where the viewer is right now, not
+their own room: never store data that belongs to one person under `room.id`, or others will see it on
+their dashboard in the same room. Use `room.type` to decide whether showing personal content is
+appropriate:
 
 ```ts
 if (context.room) {

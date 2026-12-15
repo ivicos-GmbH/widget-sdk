@@ -37,7 +37,7 @@ function render(context: WidgetContext): void {
     }
 
     // room.id IS stable, so it's a safe key for your own per-room backend storage.
-    // room.type tells you whether you're in the viewer's private room or a shared one.
+    // room.type tells you whether you're in a personal room (the viewer's or a colleague's) or a shared one.
     const isPrivate = context.room.type === 'personal';
 
     root.replaceChildren();
