@@ -248,8 +248,8 @@ describe('WidgetSDK', () => {
     });
 
     // Room data reaches a widget only through the context now - there is no data-fetching RPC and
-    // no widget-session token. `type` is what tells a widget whether it is sitting in the viewing
-    // user's own personal room or in a shared one.
+    // no widget-session token. `type` tells a widget whether it is in someone's personal room (the
+    // viewer's or a colleague's) or in a common one.
     it('delivers the room object on the initial context', async () => {
         vi.useFakeTimers();
         const initPromise = sdk.init({ widgetId: 'test-widget' });
